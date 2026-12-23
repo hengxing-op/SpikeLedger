@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spikeledger"
-version = "0.1.0rc4"
+version = "0.1.0"
 description = "Local SEEG spike candidate detection, offline peak review and traceable exports"
 readme = "README.md"
 license = "MIT"

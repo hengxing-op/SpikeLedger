@@ -1,4 +1,4 @@
-# Verification for 0.1.0rc4
+# Verification for 0.1.0
 
 The inputs for these checks were generated signals, including genuine EDF containers written from arrays. No clinical recording was used. The optional CNN check used the original AiED file obtained separately.
 
@@ -12,7 +12,13 @@ Follow [CONTRIBUTING.md](../CONTRIBUTING.md) for installation, the Python suite 
 4. Merge with `--partial`. The first event should contribute exactly four peaks. The other nine unfinished events must be pending. A normal merge should refuse that same unfinished receipt.
 5. Accept the remaining events for this software check and export again. Merge the complete receipt alone. In `audit.csv`, only A2 in event one should be marked manual. Its three unchanged suggestions should remain accepted. The scripted decisions yield 12 event rows and 32 confirmed contact peaks. These counts are specific to this exercise.
 
-## Local evidence
+## Release checks
+
+To check a specific revision, open the [GitHub Actions runs](https://github.com/hengxing-op/SpikeLedger/actions/workflows/ci.yml) and match the commit. The workflow runs on Windows and Ubuntu with Python 3.10 and 3.12. It omits the external AiED checkpoint and runs the offline browser tests separately on Ubuntu with Python 3.12.
+
+Version 0.1.0 uses the same detector and review code as 0.1.0rc4. The example keeps the same event IDs and waveforms. The version change gives the review page a new identifier. Keep each receipt with the original directory that produced it.
+
+## Local checks on 0.1.0rc4
 
 | Check | Coverage |
 | --- | --- |
@@ -28,8 +34,6 @@ Follow [CONTRIBUTING.md](../CONTRIBUTING.md) for installation, the Python suite 
 | Identity and integrity | Checked repeated pre-cardiac names, later scalp names, missing boundaries, non-monopolar labels, discontinuity, window offsets, altered packet files, duplicate or unrelated receipts, and restricted contact scope. |
 
 The source checks compare the bundled waveforms with signals regenerated from the demo seed. The browser page receives only the display settings and relevant event data. A separate test verifies that changing a detector setting in the local manifest still invalidates a receipt.
-
-The workflow configuration schedules tests on Windows and Ubuntu with Python 3.10 and 3.12 when run on GitHub. The table lists local checks only. The browser check is separate from the Python suite.
 
 ## Limits
 
