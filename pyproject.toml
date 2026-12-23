@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spikeledger"
+version = "0.1.0rc4"
+description = "Local SEEG spike candidate detection, offline peak review and traceable exports"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "src/spikeledger/THIRD_PARTY.txt"]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24,<3", "scipy>=1.10,<2", "pyedflib>=0.1.38,<0.2"]
+keywords = ["SEEG", "epilepsy", "electrophysiology", "annotation"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+  "Programming Language :: Python :: 3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+cnn = ["torch>=2.7.1,<3", "torchvision>=0.22.1,<1", "Pillow>=10", "matplotlib>=3.8,<4"]
+
+[project.scripts]
+spikeledger = "spikeledger.cli:main"
+
+[tool.setuptools]
+packages = ["spikeledger"]
+package-dir = {"" = "src"}
+include-package-data = false
+
+[tool.setuptools.package-data]
+spikeledger = ["review.html", "THIRD_PARTY.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100

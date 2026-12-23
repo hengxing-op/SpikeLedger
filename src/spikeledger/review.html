@@ -1,0 +1,1558 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>SpikeLedger • SEEG review</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        font:
+          13px/1.4 "Segoe UI",
+          Arial,
+          "Microsoft YaHei",
+          sans-serif;
+        color: #222;
+        background: white;
+        font-variant-numeric: tabular-nums;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 17px;
+        line-height: 24px;
+      }
+      h2 {
+        font-size: 13px;
+        line-height: 22px;
+        font-weight: 600;
+        color: #343a40;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #bac2cb;
+        background: white;
+        border-radius: 3px;
+        padding: 4px 6px;
+        min-height: 28px;
+      }
+      button {
+        cursor: pointer;
+        line-height: 1.3;
+      }
+      button:hover:not(:disabled) {
+        filter: brightness(0.94);
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #046cce;
+        outline-offset: 1px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      #block {
+        padding: 18px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        height: 100vh;
+        height: 100dvh;
+        min-height: 475px;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        background: #f8f9fa;
+        border-right: 1px solid #cfd5db;
+        overflow-y: auto;
+      }
+      section {
+        padding: 10px 12px;
+        border-bottom: 1px solid #dce1e5;
+      }
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+      }
+      .row > * {
+        flex: 1;
+        min-width: 0;
+      }
+      #lang {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 12px;
+        padding: 2px 6px;
+        min-height: 24px;
+      }
+      #kind {
+        white-space: nowrap;
+        font-size: 12px;
+        color: #606973;
+        margin-right: auto;
+      }
+      #kind.demo {
+        color: #8a4d08;
+      }
+      #load,
+      #save,
+      #skip {
+        width: 100%;
+        margin-top: 7px;
+      }
+      #load {
+        color: #075caa;
+        border-color: #76a7d6;
+        background: #fff;
+      }
+      #save {
+        background: #137e96;
+        color: white;
+        border-color: #137e96;
+        font-weight: 600;
+        min-height: 32px;
+      }
+      #pick {
+        flex: 1 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      #filter {
+        font-size: 12px;
+        padding: 2px 4px;
+        min-height: 24px;
+        max-width: 110px;
+      }
+      #list {
+        overflow-y: auto;
+        height: 0;
+        min-height: 116px;
+        flex-grow: 1;
+        background: white;
+        border: 1px solid #b7bfc9;
+        scrollbar-width: thin;
+      }
+      .item {
+        width: 100%;
+        border: 0;
+        border-radius: 0;
+        display: grid;
+        grid-template-columns: 30px 1fr 25px;
+        gap: 6px;
+        align-items: center;
+        min-height: 23px;
+        padding: 2px 8px;
+        text-align: left;
+      }
+      .item b,
+      .num {
+        font:
+          13px Consolas,
+          monospace;
+      }
+      .num {
+        color: #59626c;
+      }
+      .item i {
+        font:
+          600 14px/1 Arial,
+          sans-serif;
+        text-align: right;
+      }
+      .accepted {
+        color: #157c34;
+      }
+      .rejected,
+      .error {
+        color: #c72233 !important;
+      }
+      .uncertain {
+        color: #975b00;
+      }
+      .pending {
+        color: #646e78;
+      }
+      .item[aria-current="true"] {
+        background: #096dc5;
+      }
+      .item[aria-current="true"] * {
+        color: white !important;
+      }
+      #progressText {
+        font-size: 12px;
+        line-height: 1;
+        text-align: right;
+      }
+      .track {
+        flex: 1;
+        height: 6px;
+        background: #dfe2e6;
+      }
+      #filled {
+        background: #28a745;
+        height: 100%;
+        width: 0;
+      }
+      #skip {
+        background: #096dc5;
+        color: white;
+        border-color: #096dc5;
+      }
+      .time-fields {
+        display: flex;
+        gap: 8px;
+        margin-top: 5px;
+      }
+      .time-fields label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 3px;
+        flex: 1;
+        font-size: 12px;
+      }
+      .time-fields input {
+        width: 56px;
+        min-height: 26px;
+        padding: 2px 0 2px 4px;
+      }
+      #gain {
+        min-width: 46px;
+        text-align: center;
+        line-height: 28px;
+        font-size: 12px;
+      }
+      #smaller,
+      #bigger {
+        min-width: 29px;
+      }
+      #scale {
+        flex: 1;
+        color: #4c565e;
+        font-size: 12px;
+      }
+      .gain {
+        margin-top: 6px;
+        justify-content: flex-start;
+      }
+      #chips {
+        display: flex;
+        gap: 2px 4px;
+        flex-wrap: wrap;
+        align-items: center;
+        line-height: 1.5;
+        max-height: 76px;
+        overflow: auto;
+        font-size: 12px;
+        margin: 1px 0 6px;
+        overflow-wrap: anywhere;
+      }
+      #chips span {
+        display: inline-grid;
+        text-align: center;
+        min-width: 36px;
+        white-space: nowrap;
+        font-weight: 600;
+      }
+      #chips small {
+        font-size: 11px;
+        font-weight: 400;
+      }
+      #chips i {
+        font-style: normal;
+        color: #69717a;
+      }
+      #chips .changed {
+        color: #c02222;
+      }
+      #decisions {
+        border-bottom: 0;
+      }
+      #decisions .choice {
+        display: grid;
+        grid-template-columns: 27px 1fr 27px;
+        place-items: center;
+        width: 100%;
+        min-height: 31px;
+        color: white;
+        font-weight: 600;
+        border: 0;
+        margin-bottom: 5px;
+      }
+      kbd {
+        font:
+          13px Consolas,
+          monospace;
+        opacity: 0.95;
+      }
+      #accept {
+        background: #22843b;
+      }
+      #reject {
+        background: #c73541;
+      }
+      #unsure {
+        background: #ffca38;
+        color: #2b270b !important;
+      }
+      #msg {
+        font-size: 12px;
+        color: #545d65;
+        min-height: 16px;
+        margin-top: 7px;
+        text-align: center;
+      }
+      article {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 0 16px 8px 10px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 11px 8px 7px 9px;
+        flex-wrap: wrap;
+        row-gap: 4px;
+      }
+      #title {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      #state {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #meta {
+        font-size: 12px;
+        color: #535b63;
+        overflow-wrap: anywhere;
+        max-width: 100%;
+        max-height: 38px;
+        overflow: auto;
+      }
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 12px;
+        margin-left: auto;
+        white-space: nowrap;
+      }
+      .legend span::before {
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #2ca02c;
+        margin-right: 5px;
+      }
+      .legend span + span::before {
+        background: #d62728;
+      }
+      #plot {
+        position: relative;
+        min-height: 0;
+        flex: 1 1 0;
+        touch-action: pan-y;
+        overflow: hidden;
+      }
+      #traces {
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+        user-select: none;
+        position: relative;
+      }
+      svg {
+        display: block;
+        user-select: none;
+        font-family: Arial, "Microsoft YaHei", sans-serif;
+      }
+      #traces svg {
+        width: 100%;
+        height: 100%;
+      }
+      #axis {
+        height: 44px;
+        flex-shrink: 0;
+      }
+      #tip {
+        pointer-events: none;
+        display: none;
+        position: absolute;
+        z-index: 5;
+        background: #fffff5;
+        white-space: pre;
+        font:
+          12px/1.5 Consolas,
+          monospace;
+        border: 1px solid #a0a6ac;
+        padding: 3px 6px;
+      }
+      #pager {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        right: 2px;
+        display: grid;
+        gap: 6px;
+      }
+      #pager button {
+        background: #137bc8;
+        color: white;
+        border: 0;
+        width: 26px;
+        padding: 0;
+        font-size: 16px;
+        min-height: 30px;
+      }
+      footer {
+        font-size: 12px;
+        color: #515962;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        row-gap: 4px;
+        padding: 5px 8px;
+        border-top: 1px solid #e5e6e8;
+      }
+      #range {
+        font-weight: 600;
+      }
+      #foot {
+        font-size: 12px;
+      }
+      #return {
+        font-size: 12px;
+        color: #075caa;
+        border-color: #76a7d6;
+        min-height: 24px;
+        padding: 1px 6px;
+      }
+      #clipped {
+        color: #b43120;
+      }
+      @media (max-height: 780px) and (min-width: 751px) {
+        section {
+          padding: 6px 10px;
+        }
+        #list {
+          min-height: 80px;
+        }
+        #decisions .choice,
+        #save {
+          min-height: 27px;
+          margin-bottom: 4px;
+        }
+        #load,
+        #save,
+        #skip,
+        .time-fields,
+        .gain,
+        #msg {
+          margin-top: 4px;
+        }
+        header {
+          padding-top: 6px;
+        }
+        #chips {
+          line-height: 1.6;
+          margin-bottom: 4px;
+        }
+      }
+      @media (max-width: 1000px) and (min-width: 751px) {
+        #brand h1 {
+          font-size: 15px;
+        }
+        #brand .line {
+          gap: 4px;
+        }
+        main {
+          grid-template-columns: 224px minmax(0, 1fr);
+        }
+        section {
+          padding-left: 8px;
+          padding-right: 8px;
+        }
+        header {
+          gap: 8px;
+        }
+        .legend {
+          margin-left: 0;
+        }
+        article {
+          padding-right: 6px;
+        }
+      }
+      @media (max-width: 750px) {
+        main {
+          display: flex;
+          flex-direction: column;
+          height: auto;
+          min-height: 100dvh;
+        }
+        aside {
+          border: none;
+          display: contents;
+        }
+        #brand {
+          order: 0;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          background: #f8f9fa;
+        }
+        #brand .line {
+          flex: 1;
+        }
+        #brand h1 {
+          font-size: 15px;
+        }
+        #load {
+          margin: 0 0 0 10px;
+          width: auto;
+          font-size: 12px;
+        }
+        article {
+          order: 1;
+          height: max(435px, 61dvh);
+          padding: 0 4px;
+        }
+        #current {
+          order: 2;
+        }
+        #decisions {
+          order: 3;
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 6px;
+          border-bottom: 1px solid #dce1e5;
+        }
+        #decisions .choice {
+          grid-template-columns: 18px 1fr;
+          margin-bottom: 0;
+          font-size: 12px;
+          min-height: 34px;
+        }
+        #save,
+        #msg {
+          grid-column: 1/-1;
+          margin-top: 0;
+        }
+        #pick {
+          order: 4;
+        }
+        #options {
+          order: 5;
+        }
+        #list {
+          min-height: 138px;
+        }
+        #chips {
+          max-height: 58px;
+          margin: 0;
+        }
+        section {
+          padding: 6px 10px;
+        }
+        header {
+          gap: 6px;
+          padding: 6px;
+          row-gap: 2px;
+        }
+        #meta {
+          order: 2;
+          font-size: 11px;
+        }
+        .legend {
+          gap: 6px;
+          font-size: 11px;
+        }
+        #title {
+          font-size: 12px;
+        }
+        #state {
+          font-size: 11px;
+        }
+        footer {
+          padding: 4px 6px;
+          font-size: 11px;
+          gap: 6px;
+        }
+        .hint {
+          display: none;
+        }
+        #axis {
+          height: 38px;
+        }
+        #current {
+          display: grid;
+          grid-template-columns: 1fr 132px;
+          align-items: center;
+          gap: 4px;
+        }
+        #current .row {
+          grid-row: 1/3;
+          grid-column: 2;
+        }
+        #current button {
+          font-size: 12px;
+          padding: 4px 2px;
+        }
+        #brand .line {
+          gap: 4px;
+        }
+        #kind {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 380px) {
+        #brand {
+          flex-wrap: wrap;
+          gap: 4px;
+        }
+        #load {
+          margin-left: 0;
+        }
+        #current {
+          grid-template-columns: minmax(0, 1fr) 112px;
+        }
+        #current button {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="block">Verifying review packet…</div>
+    <main hidden>
+      <aside>
+        <section id="brand">
+          <div class="line">
+            <h1>SpikeLedger</h1>
+            <span id="kind"></span>
+            <button id="lang">中文</button>
+          </div>
+          <input type="file" hidden id="file" accept=".csv" />
+          <button id="load" data-t="load"></button>
+        </section>
+        <section id="pick">
+          <div class="line">
+            <h2 data-t="events"></h2>
+            <select id="filter" aria-label="Filter events"></select>
+          </div>
+          <div id="list"></div>
+          <div class="line">
+            <div class="track"><div id="filled"></div></div>
+            <span id="progressText"></span>
+          </div>
+          <div>
+            <div class="row">
+              <button id="prev" data-t="prev"></button>
+              <button id="next" data-t="next"></button>
+            </div>
+            <button id="skip" data-t="skip"></button>
+          </div>
+        </section>
+        <section id="options">
+          <h2 data-t="control"></h2>
+          <div class="time-fields">
+            <label>
+              <span data-t="before"></span>
+              <input type="number" id="before" value="0.2" min="0.05" max="0.3" step="0.05" />
+            </label>
+            <label>
+              <span data-t="after"></span>
+              <input type="number" id="after" value="0.2" min="0.05" max="0.4" step="0.05" />
+            </label>
+          </div>
+          <div class="line gain">
+            <span id="scale"></span>
+            <button id="smaller" aria-label="Reduce gain">−</button>
+            <button id="gain" aria-label="Reset gain"></button>
+            <button id="bigger" aria-label="Increase gain">+</button>
+          </div>
+        </section>
+        <section id="current">
+          <h2 id="sequenceLabel"></h2>
+          <div id="chips"></div>
+          <div class="row">
+            <button id="undo" data-t="undo"></button>
+            <button id="reset" data-t="reset"></button>
+          </div>
+        </section>
+        <section id="decisions">
+          <button class="choice" id="accept">
+            <kbd>1</kbd>
+            <span data-t="accept"></span>
+          </button>
+          <button class="choice" id="reject">
+            <kbd>2</kbd>
+            <span data-t="reject"></span>
+          </button>
+          <button class="choice" id="unsure">
+            <kbd>3</kbd>
+            <span data-t="unsure"></span>
+          </button>
+          <button id="save" data-t="save"></button>
+          <div id="msg" role="status"></div>
+        </section>
+      </aside>
+      <article>
+        <header>
+          <span id="title"></span>
+          <span id="state"></span>
+          <span id="meta"></span>
+          <div class="legend">
+            <span data-t="original"></span>
+            <span data-t="edited"></span>
+          </div>
+        </header>
+        <div id="plot">
+          <div id="traces"></div>
+          <div id="tip"></div>
+          <div id="pager" hidden>
+            <button id="up" aria-label="Previous channel">↑</button>
+            <button id="down" aria-label="Next channel">↓</button>
+          </div>
+        </div>
+        <div id="axis"></div>
+        <footer>
+          <div class="line">
+            <span id="range"></span>
+            <button id="return" data-t="returnTo" hidden></button>
+          </div>
+          <span id="clipped" data-t="clipping" hidden></span>
+          <span class="hint" data-t="hint"></span>
+          <span id="foot"></span>
+        </footer>
+      </article>
+    </main>
+    <!-- prettier-ignore -->
+    <script id="packet" type="application/json">@@DATA@@</script>
+    <script>
+      "use strict";
+      const packetId = "@@ID@@";
+      const $ = (id) => document.getElementById(id);
+      const text = {
+        draft: ["Draft peaks", "暂存峰位"],
+        div: ["µV / row", "µV / 行"],
+        prev: ["← Previous", "← 上一条"],
+        next: ["Next →", "下一条 →"],
+        control: ["Peak window (s)", "波峰时间窗（秒）"],
+        before: ["Before", "峰前"],
+        after: ["After", "峰后"],
+        axis: ["Time (s)", "时间 (s)"],
+        range: ["Contacts", "通道"],
+        returnTo: ["Center on peak", "回到原位置"],
+        clipping: ["Clipped · reduce gain", "波形超出行高，请降低增益"],
+        amplitude: ["", "幅值 "],
+        basedOn: [
+          "Amplitude relative to baseline (−150 to −50 ms)",
+          "幅值相对 −150 至 −50 ms 基线",
+        ],
+        fallback: ["Amplitude relative to clip mean", "幅值相对片段均值"],
+        events: ["Spike list", "Spike 片段列表"],
+        all: ["All events", "全部事件"],
+        save: ["Export CSV", "导出标注 CSV"],
+        load: ["Resume from CSV", "载入标注 CSV 续做"],
+        demo: ["Synthetic", "合成示例"],
+        private: ["Offline", "离线复核"],
+        pending: ["Pending", "待复核"],
+        accepted: ["Accepted", "已通过"],
+        rejected: ["Rejected", "未通过"],
+        uncertain: ["Uncertain", "不确定"],
+        original: ["Suggested peak", "建议波峰"],
+        edited: ["Edited peak", "人工标注"],
+        reset: ["Reset event", "重置本条"],
+        undo: ["Undo", "撤销修改"],
+        hint: [
+          "Click to snap   ·   Shift + click for exact sample   ·   Right-click to remove",
+          "左键就近取峰　 Shift + 左键精确标注　 右键移除",
+        ],
+        research: ["Research only", "仅供科研"],
+        accept: ["Accept", "通过"],
+        reject: ["Reject", "不通过"],
+        unsure: ["Uncertain", "不确定"],
+        skip: ["Next pending", "下一条待审"],
+        sequence: ["Peak order", "波峰顺序"],
+        none: ["No peaks selected", "未选峰"],
+        event: ["Event", "片段"],
+        saved: ["Export requested. Check your downloads.", "已请求导出，请核对下载文件。"],
+        dirty: ["Unsaved changes · Export before closing", "有未保存的修改，请在关闭前导出"],
+        local: ["Export to save your progress.", "关闭前请导出标注"],
+        loaded: ["Review restored", "已恢复进度"],
+        bad: ["Receipt does not match. No changes made.", "回执不匹配，未更改进度。"],
+        done: ["Review complete · Export CSV to save", "复核完成，请导出 CSV 保存"],
+        need: ["Select at least one in-scope peak.", "请至少选择一个范围内的峰。"],
+        replace: ["Replace your unsaved work with this receipt?", "要用回执替换未导出的进度吗？"],
+        context: ["Context only", "仅作参考"],
+        targets: ["Targets", "目标"],
+        recorded: ["As recorded", "原始参考"],
+        average: ["Average reference", "平均参考"],
+        scope: ["All contacts", "全部触点"],
+        filter: ["Filter events", "筛选片段"],
+        smaller: ["Reduce gain", "减小增益"],
+        gain: ["Reset gain", "重置增益"],
+        bigger: ["Increase gain", "增大增益"],
+        up: ["Previous channel", "上一个通道"],
+        down: ["Next channel", "下一个通道"],
+      };
+      let zh = 0,
+        meta,
+        cfg,
+        waves,
+        events,
+        rows,
+        at = 0,
+        gain = 1,
+        first = 0,
+        home = 0,
+        spaceHeld = false,
+        dirty = false,
+        geometry,
+        buf;
+      const t = (k) => text[k][zh],
+        label = (el, s) => {
+          $(el).textContent = s;
+        };
+      const time = (s) => {
+        let ms = Math.round((s * 1000) / cfg.fs);
+        return (
+          Math.floor(ms / 60000) +
+          ":" +
+          String(Math.floor(ms / 1000) % 60).padStart(2, "0") +
+          "." +
+          String(ms % 1000).padStart(3, "0")
+        );
+      };
+      const allowed = (c) => !cfg.targets.length || cfg.targets.includes(c);
+      const message = (s, err = false) => {
+        label("msg", s);
+        $("msg").classList.toggle("error", err);
+      };
+
+      const head = "schema,packet,event_id,status,edits,sequence,samples";
+      const states = ["pending", "accepted", "rejected", "uncertain"],
+        icons = ["○", "✓", "×", "?"];
+      function peaks(e, r) {
+        const points = new Map(e.points);
+        for (const [c, x] of Object.entries(r.edits)) points.set(c, x);
+        return [...points].filter(([c, x]) => allowed(c) && x !== null).sort((a, b) => a[1] - b[1]);
+      }
+      function progress() {
+        const count = rows.filter((r) => r.status !== "pending").length;
+        label("progressText", count + " / " + events.length);
+        $("filled").style.width = (100 * count) / events.length + "%";
+        const filter = $("filter").value;
+        $("list").replaceChildren();
+        events.forEach((e, i) => {
+          const status = rows[i].status;
+          if (filter !== "all" && filter !== status && at !== i) return;
+          const btn = document.createElement("button");
+          btn.className = "item";
+          btn.setAttribute("aria-current", String(at === i));
+          btn.setAttribute("aria-label", t("event") + " " + (i + 1) + " · " + t(status));
+          btn.title = t(status);
+          btn.innerHTML =
+            '<span class="num">' +
+            String(i + 1).padStart(2, "0") +
+            "</span><b>" +
+            time(e.anchor) +
+            '</b><i class="' +
+            status +
+            '">' +
+            icons[states.indexOf(status)] +
+            "</i>";
+          btn.onclick = () => navigate(i);
+          $("list").append(btn);
+        });
+        const sel = $("list").querySelector('[aria-current="true"]');
+        if (sel) {
+          const list = $("list");
+          const a = sel.getBoundingClientRect(),
+            b = list.getBoundingClientRect();
+          if (a.top < b.top) list.scrollTop += a.top - b.top - 1;
+          else if (a.bottom > b.bottom) list.scrollTop += a.bottom - b.bottom + 1;
+        }
+        $("prev").disabled = at === 0;
+        $("next").disabled = at === events.length - 1;
+        $("skip").disabled = count === events.length;
+        $("undo").disabled = !rows[at].history.length;
+        $("reset").disabled = rows[at].status === "pending" && !Object.keys(rows[at].edits).length;
+        if (count === events.length && dirty) message(t("done"));
+      }
+      function render() {
+        const e = events[at],
+          r = rows[at];
+        const scope = cfg.targets.length ? t("targets") + " " + cfg.targets.join(", ") : t("scope");
+        label("kind", meta.demo ? t("demo") : t("private"));
+        $("kind").className = meta.demo ? "demo" : "";
+        label(
+          "title",
+          t("event") + " " + String(at + 1).padStart(2, "0") + "  ·  " + time(e.anchor),
+        );
+        label("meta", scope + "   ·   " + t(cfg.reference) + "   ·   " + cfg.fs + " Hz");
+        label("state", t(r.status));
+        $("state").className = r.status;
+        label("foot", t("research"));
+        label(
+          "sequenceLabel",
+          t(r.status === "rejected" || r.status === "uncertain" ? "draft" : "sequence"),
+        );
+        $("chips").replaceChildren();
+        const selected = peaks(e, r);
+        selected.forEach(([c, s], i) => {
+          const chip = document.createElement("span"),
+            ms = ((s - e.anchor) * 1000) / cfg.fs;
+          chip.innerHTML =
+            c + " <small>" + (ms > 0 ? "+" : "") + Number(ms.toFixed(2)) + " ms</small>";
+          if (Object.hasOwn(r.edits, c)) chip.className = "changed";
+          if (i) {
+            const arrow = document.createElement("i");
+            arrow.textContent = "→";
+            $("chips").append(arrow);
+          }
+          $("chips").append(chip);
+        });
+        if (!selected.length) label("chips", t("none"));
+        progress();
+        plot();
+      }
+      function navigate(i) {
+        if (i < 0 || i >= events.length) return;
+        at = i;
+        const focusPeak = events[i].points.find(([ch]) => allowed(ch)) || events[i].points[0];
+        home = Math.min(
+          Math.max(0, cfg.channels.length - 9),
+          Math.max(0, cfg.channels.indexOf(focusPeak[0]) - 4),
+        );
+        first = home;
+        const raw = atob(waves[i]);
+        buf = new Float32Array(Uint8Array.from(raw, (c) => c.charCodeAt(0)).buffer);
+        if (buf.length !== (events[i].end - events[i].start) * cfg.channels.length)
+          throw Error("Waveform length mismatch");
+        render();
+      }
+      // Retain the native samples. Recompute only display baselines and scales on resize.
+      function windowSeconds(id) {
+        const el = $(id);
+        return el.value && el.validity.valid ? el.valueAsNumber : 0.2;
+      }
+      function plot() {
+        if (!buf) return;
+        const area = $("traces"),
+          W = area.clientWidth,
+          H = area.clientHeight;
+        if (!W || !H) return;
+        const e = events[at],
+          r = rows[at],
+          points = new Map(e.points);
+        const total = cfg.channels.length,
+          n = Math.min(total, 9);
+        const pad = W < 560 ? 40 : 60,
+          right = total > 9 ? 42 : 24;
+        const wide = W - pad - right,
+          dy = H / n;
+        const before = windowSeconds("before"),
+          after = windowSeconds("after");
+        const span = (before + after) * cfg.fs,
+          lo = e.anchor - before * cfg.fs,
+          hi = e.anchor + after * cfg.fs;
+        const X = (s) => pad + (wide * (s - lo)) / span;
+        const m = e.end - e.start,
+          a = Math.max(e.start, Math.ceil(lo - 1e-7)),
+          b = Math.min(e.end - 1, Math.floor(hi + 1e-7));
+        const refStart = e.anchor - Math.round(0.15 * cfg.fs);
+        const refEnd = e.anchor - Math.round(0.05 * cfg.fs);
+        const hasBase = refStart >= e.start && refEnd <= e.end && refEnd > refStart;
+        const means = [];
+        let scale = 1;
+        for (let i = 0; i < n; i++) {
+          const row = first + i;
+          const wave = buf.subarray(row * m, (row + 1) * m);
+          const base = hasBase ? wave.subarray(refStart - e.start, refEnd - e.start) : wave;
+          const dc = base.reduce((s, v) => s + v, 0) / base.length;
+          means.push(dc);
+          for (const value of wave) scale = Math.max(scale, Math.abs(value - dc));
+        }
+        const unit = (dy * 0.42 * gain) / scale;
+        geometry = { W, H, pad, wide, dy, lo, span, a, b, m, first, n, means };
+        label("scale", Number((dy / unit).toPrecision(3)) + " " + t("div"));
+        $("scale").title = t(hasBase ? "basedOn" : "fallback");
+        label("gain", Math.round(100 * gain) + "%");
+        $("smaller").disabled = gain <= 0.25;
+        $("bigger").disabled = gain >= 8;
+        $("pager").hidden = total <= 9;
+        $("up").disabled = first === 0;
+        $("down").disabled = first + n >= total;
+        $("return").hidden = first === home;
+        label("range", t("range") + " " + (first + 1) + "–" + (first + n) + " / " + total);
+        let svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
+          W +
+          " " +
+          H +
+          '" preserveAspectRatio="none">';
+        let axis = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="42">';
+        const axisLabel = (x, y, title, size) =>
+          '<text x="' +
+          x +
+          '" y="' +
+          y +
+          '" text-anchor="middle" font-size="' +
+          size +
+          '" fill="#303030">' +
+          title +
+          "</text>";
+        const guide = (x, color, dash) =>
+          '<path d="M' +
+          x +
+          " 0V" +
+          H +
+          '" stroke="' +
+          color +
+          '" stroke-width="1" stroke-dasharray="' +
+          dash +
+          '"/>';
+        const step =
+          (wide / (before + after)) * 0.05 >= 44
+            ? 0.05
+            : (wide / (before + after)) * 0.1 >= 42
+              ? 0.1
+              : 0.2;
+        for (let k = -Math.round(before * 20); k <= Math.round(after * 20); k++) {
+          const ms = k * 50,
+            x = X(e.anchor + (ms * cfg.fs) / 1000);
+          const color =
+            Math.abs(ms) === 100 ? "#dc3545ac" : Math.abs(ms) === 50 ? "#ff9800bd" : "#e3e3e3";
+          svg += guide(x, color, [50, 100].includes(Math.abs(ms)) ? "4 4" : "none");
+          if (ms % (step * 1000) === 0) axis += axisLabel(x, 14, String(ms / 1000), 12);
+        }
+        $("axis").innerHTML = axis + axisLabel(pad + wide / 2, 33, t("axis"), 13) + "</svg>";
+        const visible = cfg.channels.slice(first, first + n);
+        for (const s of new Set(visible.map((ch) => r.edits[ch]))) {
+          if (s != null && s >= a && s <= b) svg += guide(X(s), "#d6272870", "none");
+        }
+        let clipped = false;
+        for (let i = 0; i < n; i++) {
+          const ch = visible[i],
+            ok = allowed(ch);
+          const changed = Object.hasOwn(r.edits, ch);
+          const sample = changed ? r.edits[ch] : points.get(ch);
+          const manual = changed && sample != null;
+          const center = (i + 0.5) * dy,
+            idx = (first + i) * m - e.start;
+          const delta = (s) => buf[idx + s] - means[i],
+            Y = (s) => center - delta(s) * unit;
+          const ink = !ok ? "#90969d" : manual ? "#d62728" : "#050505";
+          const start = X(a),
+            end = X(b);
+          svg +=
+            '<g><clipPath id="lane' +
+            i +
+            '"><rect x="0" y="' +
+            i * dy +
+            '" width="' +
+            W +
+            '" height="' +
+            dy +
+            '"/></clipPath>';
+          svg +=
+            '<text x="' +
+            (pad - 10) +
+            '" y="' +
+            (center + 4) +
+            '" font-size="' +
+            (W < 560 ? 11 : 13) +
+            '" font-weight="600" text-anchor="end" fill="' +
+            ink +
+            '">' +
+            ch +
+            "</text>";
+          svg += '<g clip-path="url(#lane' + i + ')">';
+          svg +=
+            '<path d="M' +
+            start +
+            " " +
+            center +
+            "H" +
+            end +
+            '" stroke="#a5a5a5" stroke-width=".8"/>';
+          for (let j = 1; j <= 3 && 100 * j * unit < dy * 0.45; j++) {
+            const h = 100 * j * unit;
+            svg +=
+              '<path d="M' +
+              start +
+              " " +
+              (center + h) +
+              "H" +
+              end +
+              "M" +
+              start +
+              " " +
+              (center - h) +
+              "H" +
+              end +
+              '" stroke="#a5a5a5" stroke-dasharray="2 4" stroke-width=".7"/>';
+          }
+          let path = "";
+          for (let j = a; j <= b; j++) {
+            const y = Y(j);
+            if (Math.abs(center - y) > dy / 2) clipped = true;
+            path += (j === a ? "M" : "L") + X(j).toFixed(2) + " " + y.toFixed(2);
+          }
+          svg +=
+            '<path d="' +
+            path +
+            '" fill="none" stroke="' +
+            ink +
+            '" stroke-width="1.45" stroke-linejoin="round"/>';
+          const dot = (s, color, size, stroke) =>
+            '<circle cx="' +
+            X(s) +
+            '" cy="' +
+            Y(s) +
+            '" r="' +
+            size +
+            '" fill="' +
+            color +
+            '" stroke="' +
+            stroke +
+            '" stroke-width="0.85"/>';
+          const original = points.get(ch);
+          if (original != null && original >= a && original <= b) {
+            const color = ok ? "#2ca02c" : "#89939d";
+            if (changed && sample == null) {
+              svg += dot(original, "white", 3.5, "#7c7c7c");
+              svg +=
+                '<path stroke="#7c7c7c" d="M' +
+                (X(original) - 4) +
+                " " +
+                (Y(original) + 4) +
+                'l8 -8"/>';
+            } else svg += dot(original, color, 3.9, "white");
+          }
+          if (sample != null && sample >= a && sample <= b) {
+            if (manual) svg += dot(sample, "#d62728", 3.1, "#d62728");
+            const x = X(sample),
+              y = Y(sample),
+              abs = Math.abs(delta(sample));
+            if (Math.abs(y - center) < dy / 2 && dy > 31) {
+              const alignLeft = x < pad + wide - 107;
+              const tx = x + (alignLeft ? 10 : -10);
+              // Keep the value clear of the trace, especially when a correction
+              // is close to baseline. Use only samples under the actual label.
+              const side = alignLeft ? 1 : -1;
+              const extent = Math.ceil(((W < 555 ? 65 : 108) * span) / wide);
+              const offset = Math.max(1, Math.floor((10 * span) / wide));
+              let top = y,
+                bottom = y;
+              for (let k = offset; k <= extent; k++) {
+                const j = sample + side * k;
+                if (j < a || j > b) break;
+                const yy = Y(j);
+                top = Math.min(top, yy);
+                bottom = Math.max(bottom, yy);
+              }
+              const floor = (i + 1) * dy - 4,
+                ceiling = i * dy + 13;
+              let ty = y + 4;
+              if (y < center) ty = Math.max(ceiling, top - 5);
+              else ty = Math.min(floor, bottom + 14);
+              ty = Math.min(floor, Math.max(ceiling, ty));
+              const str = (W < 555 ? "" : t("amplitude")) + Number(abs.toFixed(1)) + " µV";
+              svg +=
+                '<text x="' +
+                tx +
+                '" y="' +
+                ty +
+                '" text-anchor="' +
+                (alignLeft ? "start" : "end") +
+                '" fill="' +
+                ink +
+                '" stroke="white" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" font-size="' +
+                (W < 555 ? 10 : 12) +
+                '" font-weight="600">' +
+                str +
+                "</text>";
+            }
+          }
+          svg += "</g></g>";
+        }
+        area.innerHTML = svg + "</svg>";
+        $("clipped").hidden = !clipped;
+        $("tip").style.display = "none";
+      }
+      function scrollChannels(d) {
+        const next = Math.max(0, Math.min(first + d, cfg.channels.length - 9));
+        if (next !== first) {
+          first = next;
+          plot();
+        }
+      }
+      function zoom(factor) {
+        gain = Math.min(8, Math.max(0.25, gain * factor));
+        plot();
+      }
+      function hit(ev) {
+        const g = geometry,
+          rect = $("traces").getBoundingClientRect();
+        const x = ev.clientX - rect.left,
+          y = ev.clientY - rect.top;
+        const sample = Math.round(g.lo + (g.span * (x - g.pad)) / g.wide);
+        const row = Math.floor(y / g.dy);
+        if (
+          sample < g.a ||
+          sample > g.b ||
+          row < 0 ||
+          row >= g.n ||
+          x < g.pad ||
+          x > g.pad + g.wide
+        )
+          return null;
+        const i = g.first + row;
+        return {
+          ch: cfg.channels[i],
+          sample,
+          i,
+          x,
+          y,
+          value: (s) => buf[i * g.m + s - events[at].start],
+        };
+      }
+      function mark() {
+        dirty = true;
+        message(t("dirty"));
+        render();
+      }
+      function remember() {
+        const r = rows[at];
+        r.history.push({ status: r.status, edits: { ...r.edits } });
+        if (r.history.length > 80) r.history.shift();
+      }
+      function edit(ev, remove) {
+        ev.preventDefault();
+        const h = hit(ev);
+        if (!h) return;
+        if (!allowed(h.ch)) {
+          message(t("context"), true);
+          return;
+        }
+        const r = rows[at],
+          e = events[at];
+        remember();
+        if (remove) {
+          if (new Map(e.points).has(h.ch)) r.edits[h.ch] = null;
+          else delete r.edits[h.ch];
+        } else {
+          let x = h.sample;
+          if (!ev.shiftKey) {
+            let radius = Math.round(0.006 * cfg.fs);
+            const base =
+              buf.subarray(h.i * geometry.m, (h.i + 1) * geometry.m).reduce((z, v) => z + v, 0) /
+              geometry.m;
+            for (
+              let j = Math.max(geometry.a, x - radius);
+              j <= Math.min(geometry.b, h.sample + radius);
+              j++
+            )
+              if (Math.abs(h.value(j) - base) > Math.abs(h.value(x) - base)) x = j;
+          }
+          r.edits[h.ch] = x;
+        }
+        r.status = "pending";
+        mark();
+      }
+      function pending() {
+        for (let k = 1; k <= rows.length; k++) {
+          const i = (at + k) % rows.length;
+          if (rows[i].status === "pending") {
+            navigate(i);
+            return;
+          }
+        }
+        message(t("done"));
+      }
+      function decide(s) {
+        if (s === "accepted" && !peaks(events[at], rows[at]).length) {
+          message(t("need"), true);
+          return;
+        }
+        remember();
+        rows[at].status = s;
+        mark();
+        pending();
+      }
+      function format(e, r) {
+        const p = r.status === "accepted" ? peaks(e, r) : [];
+        const changes = Object.entries(r.edits)
+          .map(([c, x]) => c + ":" + (x === null ? "x" : x))
+          .join("|");
+        return [
+          meta.schema,
+          packetId,
+          e.id,
+          r.status,
+          changes,
+          p.map((v) => v[0]).join(">"),
+          p.map((v) => v[1]).join("|"),
+        ].join(",");
+      }
+      function save() {
+        const csv = [head, ...events.map((e, i) => format(e, rows[i]))].join("\r\n") + "\r\n";
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "review-" + packetId.slice(0, 12) + ".csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        dirty = false;
+        message(t("saved"));
+      }
+      async function restore(file) {
+        if (!file) return;
+        try {
+          if (file.size > 5000000) throw Error();
+          const lines = (await file.text()).replace(/\r?\n$/, "").split(/\r?\n/);
+          if (lines.shift() !== head || lines.length !== events.length) throw Error();
+          const incoming = lines.map((line, i) => {
+            const [v, p, id, status, edit] = line.split(","),
+              e = events[i];
+            if (!states.includes(status) || p !== packetId || v !== meta.schema || id !== e.id)
+              throw Error();
+            const r = { status, edits: {}, history: [] };
+            for (const pair of edit ? edit.split("|") : []) {
+              const [c, x] = pair.split(":");
+              if (!cfg.channels.includes(c) || !allowed(c) || Object.hasOwn(r.edits, c))
+                throw Error();
+              if (x === "x" && new Map(e.points).has(c)) r.edits[c] = null;
+              else if (/^(0|[1-9][0-9]*)$/.test(x) && +x >= e.start && +x < e.end) r.edits[c] = +x;
+              else throw Error();
+            }
+            if ((status === "accepted" && !peaks(e, r).length) || format(e, r) !== line)
+              throw Error();
+            return r;
+          });
+          if (dirty && !confirm(t("replace"))) return;
+          rows = incoming;
+          dirty = false;
+          $("filter").value = "all";
+          navigate(
+            Math.max(
+              0,
+              rows.findIndex((r) => r.status === "pending"),
+            ),
+          );
+          message(t("loaded"));
+        } catch {
+          message(t("bad"), true);
+        }
+      }
+      function translate() {
+        document.documentElement.lang = zh ? "zh-CN" : "en";
+        document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
+        label("lang", zh ? "English" : "中文");
+        for (const id of ["filter", "smaller", "gain", "bigger", "up", "down"]) {
+          $(id).setAttribute("aria-label", t(id));
+        }
+        const value = $("filter").value;
+        $("filter").replaceChildren(...["all", ...states].map((k) => new Option(t(k), k)));
+        $("filter").value = value || "all";
+        message(dirty ? t("dirty") : t("local"));
+      }
+      async function init() {
+        const raw = $("packet").textContent;
+        const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+        if (
+          [...new Uint8Array(hash)].map((n) => n.toString(16).padStart(2, "0")).join("") !==
+          packetId
+        )
+          throw Error();
+        ({ meta, waves } = JSON.parse(raw));
+        events = meta.events;
+        cfg = meta.settings;
+        if (!events.length || events.length !== waves.length) throw Error();
+        rows = events.map(() => ({ status: "pending", edits: {}, history: [] }));
+        $("block").hidden = true;
+        document.querySelector("main").hidden = false;
+        $("lang").onclick = () => {
+          zh = 1 - zh;
+          translate();
+          render();
+        };
+        $("save").onclick = save;
+        $("load").onclick = () => $("file").click();
+        $("file").onchange = async (e) => {
+          await restore(e.target.files[0]);
+          e.target.value = "";
+        };
+        $("prev").onclick = () => navigate(at - 1);
+        $("next").onclick = () => navigate(at + 1);
+        $("filter").onchange = () => {
+          const v = $("filter").value;
+          const i = rows.findIndex((r) => v === "all" || r.status === v);
+          if (i < 0) $("filter").value = "all";
+          navigate(i < 0 ? at : i);
+        };
+        for (const id of ["before", "after"]) {
+          $(id).onchange = () => {
+            const el = $(id);
+            const value = el.valueAsNumber;
+            el.value = Number.isFinite(value)
+              ? Math.min(+el.max, Math.max(+el.min, Math.round(value * 20) / 20))
+              : 0.2;
+            plot();
+          };
+        }
+        $("smaller").onclick = () => zoom(1 / 1.25);
+        $("bigger").onclick = () => zoom(1.25);
+        $("gain").onclick = () => {
+          gain = 1;
+          plot();
+        };
+        $("up").onclick = () => scrollChannels(-1);
+        $("down").onclick = () => scrollChannels(1);
+        $("return").onclick = () => {
+          first = home;
+          plot();
+        };
+        $("plot").addEventListener(
+          "wheel",
+          (ev) => {
+            if (ev.ctrlKey || ev.metaKey || !ev.deltaY) return;
+            if (!spaceHeld && cfg.channels.length <= 9) return;
+            ev.preventDefault();
+            if (spaceHeld) zoom(ev.deltaY < 0 ? 1.25 : 1 / 1.25);
+            else scrollChannels(Math.sign(ev.deltaY));
+          },
+          { passive: false },
+        );
+        window.addEventListener("keyup", (e) => {
+          if (e.code === "Space") spaceHeld = false;
+        });
+        window.addEventListener("blur", () => {
+          spaceHeld = false;
+        });
+        $("undo").onclick = () => {
+          const r = rows[at];
+          if (r.history.length) {
+            Object.assign(r, r.history.pop());
+            mark();
+          }
+        };
+        $("reset").onclick = () => {
+          remember();
+          rows[at].edits = {};
+          rows[at].status = "pending";
+          mark();
+        };
+        $("traces").onclick = (ev) => edit(ev, false);
+        $("traces").oncontextmenu = (ev) => edit(ev, true);
+        $("traces").onmousemove = (ev) => {
+          const h = hit(ev),
+            tip = $("tip");
+          if (!h) {
+            tip.style.display = "none";
+            return;
+          }
+          tip.textContent =
+            h.ch +
+            "   " +
+            (((h.sample - events[at].anchor) * 1000) / cfg.fs).toFixed(1) +
+            " ms   " +
+            h.value(h.sample).toFixed(1) +
+            " µV   #" +
+            h.sample;
+          tip.style.display = "block";
+          tip.style.left = Math.max(0, Math.min(geometry.W - tip.offsetWidth, h.x + 14)) + "px";
+          tip.style.top = Math.max($("plot").scrollTop, h.y - 38) + "px";
+        };
+        $("traces").onmouseleave = () => ($("tip").style.display = "none");
+        $("accept").onclick = () => decide("accepted");
+        $("reject").onclick = () => decide("rejected");
+        $("unsure").onclick = () => decide("uncertain");
+        $("skip").onclick = pending;
+        document.addEventListener("keydown", (ev) => {
+          if (
+            ev.altKey ||
+            ev.metaKey ||
+            ev.ctrlKey ||
+            ev.repeat ||
+            ["SELECT", "INPUT"].includes(ev.target.tagName)
+          )
+            return;
+          if (ev.code === "Space" && $("plot").matches(":hover")) {
+            ev.preventDefault();
+            spaceHeld = true;
+            return;
+          }
+          const k = {
+            1: "accept",
+            2: "reject",
+            3: "unsure",
+            ArrowUp: "up",
+            ArrowDown: "down",
+            ArrowLeft: "prev",
+            ArrowRight: "next",
+            u: "undo",
+          }[ev.key];
+          if (k) {
+            ev.preventDefault();
+            $(k).click();
+          }
+        });
+        window.onbeforeunload = (ev) => {
+          if (dirty) {
+            ev.preventDefault();
+            ev.returnValue = "";
+          }
+        };
+        translate();
+        navigate(0);
+        new ResizeObserver(plot).observe($("plot"));
+      }
+      init().catch(() => {
+        document.querySelector("main").hidden = true;
+        $("block").hidden = false;
+        label(
+          "block",
+          "Cannot verify packet. Reopen an intact file in a modern browser.",
+        );
+      });
+    </script>
+  </body>
+</html>

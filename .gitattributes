@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+# These exact bytes are checked against the release manifest during review.
+examples/demo/** -text
