@@ -1,6 +1,12 @@
 # Verification for 0.1.0
 
-The inputs for these checks were generated signals, including genuine EDF containers written from arrays. No clinical recording was used. The optional CNN check used the original AiED file obtained separately.
+The inputs for these checks were generated signals, including genuine EDF containers written from arrays. No clinical recording was used. The Windows edition bundles the same AiED checkpoint used in the optional Python test.
+
+## Portable Windows x64 checks
+
+The extracted Windows build passed its launcher self-test and the 82 Python tests on the build PC. The desktop checks used scripted inputs and simulated file dialogs. The detector scored all 37 synthetic proposals and produced 12 review events. Importing the six example peaks bypassed the CNN and yielded two events. A Chrome session in offline mode exercised peak editing, CSV export, resume and a second export. The desktop merger recovered the changed A2 peak and the three unchanged peaks from the first event.
+
+These checks cover one Windows PC. The executable is unsigned. The standard GitHub Actions jobs below exercise the source installation separately.
 
 ## Reproduce the checks
 

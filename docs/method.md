@@ -40,7 +40,9 @@ External peaks bypass detection, filtering, CNN scoring and re-referencing. Only
 
 ## Optional AiED scoring
 
-The base package works without a CNN. To use the optional CPU scorer, install the extra from the source directory and obtain the original [model_aied.pt from ecoglab/aied](https://github.com/ecoglab/aied/blob/cfa17cc656bc2b12214285d26aaa53488bbc72de/model_aied.pt) directly under the applicable terms. Store it separately. SpikeLedger never retrieves it. No weights are bundled.
+The base package works without a CNN. The [Windows edition](../portable/NOTICES.txt) includes the original model and enables CPU scoring by default. Uncheck the CNN option for template-only detection. External peaks bypass the CNN.
+
+The source archive and Python wheel omit the weights. To use the optional CPU scorer from a source checkout, install the extra and obtain the original [model_aied.pt from ecoglab/aied](https://github.com/ecoglab/aied/blob/cfa17cc656bc2b12214285d26aaa53488bbc72de/model_aied.pt) under the applicable terms. Store it separately. SpikeLedger never retrieves it.
 
 ```sh
 python -m pip install ".[cnn]"

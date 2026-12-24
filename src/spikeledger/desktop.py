@@ -9,11 +9,15 @@ from tkinter import BooleanVar, StringVar, Tk, filedialog, messagebox, ttk
 from .cli import parser, run_with_messages
 
 
-def launch():
+def launch(*, bundled_model=None, example_csv=None):
     app = Tk()
     app.title("SpikeLedger")
-    app.geometry("720x590")
-    app.minsize(660, 570)
+    if bundled_model is not None:
+        app.geometry("764x635")
+        app.minsize(710, 610)
+    else:
+        app.geometry("720x590")
+        app.minsize(660, 570)
     root = ttk.Frame(app, padding=24)
     root.pack(fill="both", expand=True)
     chinese = False
@@ -101,7 +105,26 @@ def launch():
     rate = field(form, 2, "CSV sampling rate (Hz)", "CSV 采样率 (Hz)")
     targets = field(form, 3, "Review targets (optional)", "限定复核触点（可选）")
     peaks = field(form, 4, "External peaks (optional)", "外部候选（可选）", "*.csv")
-    cnn = field(form, 5, "AiED model (optional)", "AiED 模型（可选）", "*.pt")
+    if bundled_model is None:
+        cnn = field(form, 5, "AiED model (optional)", "AiED 模型（可选）", "*.pt")
+    else:
+        use_cnn = BooleanVar(app, value=True)
+        model_toggle = ttk.Checkbutton(
+            form, variable=use_cnn,
+            textvariable=caption("Use bundled AiED CNN (CPU)", "使用内置 AiED CNN（CPU）"),
+        )
+        model_toggle.grid(row=5, column=0, columnspan=3, sticky="w", pady=6)
+        bypass = caption("External peaks · CNN bypassed", "导入外部候选时跳过 CNN")
+        normal = model_toggle.cget("textvariable")
+
+        def update_model(*_):
+            importing = bool(peaks.get().strip())
+            model_toggle.configure(
+                state="disabled" if importing else "normal",
+                textvariable=bypass if importing else normal,
+            )
+
+        peaks.trace_add("write", update_model)
     start = field(form, 6, "First sample (zero-based)", "起点（从 0 起）")
     stop = field(form, 7, "Stop sample (exclusive)", "终点（不含）")
     ttk.Label(
@@ -135,10 +158,20 @@ def launch():
                 ("--stop", stop),
                 ("--targets", targets),
                 ("--peaks", peaks),
-                ("--cnn", cnn),
             ]:
                 if v.get().strip():
                     args.extend([k, v.get().strip()])
+            if bundled_model is None:
+                if cnn.get().strip():
+                    args.extend(["--cnn", cnn.get().strip()])
+            elif not peaks.get().strip() and use_cnn.get():
+                if not bundled_model.is_file():
+                    messagebox.showerror("SpikeLedger", tr(
+                        "AiED model missing. Extract the complete ZIP or turn off CNN.",
+                        "找不到 AiED 模型。请完整解压压缩包，或取消勾选 CNN。",
+                    ))
+                    return
+                args.extend(["--cnn", str(bundled_model)])
         elif mode == "merge":
             if not (project.get() and receipts.get()):
                 messagebox.showinfo(
@@ -185,9 +218,36 @@ def launch():
 
     bar = ttk.Frame(root)
     bar.pack(fill="x", pady=10)
-    ttk.Button(
-        bar, textvariable=caption("Synthetic demo", "合成示例"), command=lambda: run("demo")
-    ).pack(side="left")
+    demo_caption = (
+        caption("Review demo (no CNN)", "复核示例（不用 CNN）")
+        if bundled_model is not None
+        else caption("Synthetic demo", "合成示例")
+    )
+    ttk.Button(bar, textvariable=demo_caption, command=lambda: run("demo")).pack(side="left")
+    if example_csv is not None:
+        def example():
+            if active:
+                return
+            if not example_csv.is_file():
+                messagebox.showerror("SpikeLedger", tr(
+                    "Example missing. Extract the complete ZIP.", "找不到示例文件，请完整解压。"
+                ))
+                return
+            if source.get() and not messagebox.askyesno("SpikeLedger", tr(
+                "Replace detection inputs with the synthetic example?",
+                "用合成示例替换当前检测输入？",
+            )):
+                return
+            tabs.select(form)
+            for value in (channels, targets, peaks, start, stop):
+                value.set("")
+            source.set(str(example_csv))
+            rate.set("1000")
+            set_status("Synthetic data loaded. Choose Run.", "已载入合成数据，点击“开始”。")
+
+        ttk.Button(
+            bar, textvariable=caption("Load example data", "载入示例数据"), command=example
+        ).pack(side="left", padx=8)
     ttk.Button(
         bar,
         textvariable=caption("Run", "开始"),

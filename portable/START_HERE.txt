@@ -1,0 +1,45 @@
+SpikeLedger 0.1.0   |   Windows x64   |   Research use only
+中文说明见下方
+
+Extract the entire ZIP to a short local path. Double-click SpikeLedger.exe.
+Keep runtime, model and examples next to it. No separate Python, GPU, model
+download or account is required. Use an up-to-date Chrome or Edge browser.
+
+First run
+1. Choose Load example data. Leave Use bundled AiED CNN checked.
+2. Click Run and choose a writable folder. A new folder holds your results.
+   Initial CPU scoring can take a minute. No internet connection is required.
+3. In the review page, adjust a peak and press 1 to accept the event.
+   Press 2 to reject or 3 for uncertain. Accepting retains unchanged peaks.
+4. Export CSV before closing. Check the file. Resume with the same HTML.
+5. In Merge, select the run folder and one exported CSV per page. Use
+   Allow pending events for unfinished work. Run writes a separate folder.
+
+For a quick tour without CNN, choose Review demo or open
+examples/demo/review-001.html. All supplied traces are synthetic.
+To try external candidates, load the example and select examples/peaks.csv.
+External peaks bypass detection. For your own signal, see docs/method.md.
+Use only verified continuous SEEG channels. CSV values are in microvolts.
+The CNN filters candidates for review. No clinical accuracy is established.
+Keep real files, pages and annotations private. See SECURITY.md and NOTICES.txt.
+
+中文使用说明
+
+完整解压到较短的本地路径，双击 SpikeLedger.exe。请保留同目录的 runtime、
+model 和 examples 文件夹。无需安装 Python、下载模型或使用独立显卡。
+程序默认英文，点右上角“中文”即可切换。
+
+1. 点击“载入示例数据”，保留“使用内置 AiED CNN”勾选。
+2. 点击“开始”，选择可写的存放位置。程序会新建结果文件夹。
+   首次在 CPU 上运行可能需要等待片刻。可离线使用。
+3. 在复核网页单击调整峰位，按 1 通过、2 不通过、3 不确定。
+   整条通过时，未修改的建议峰会保留。建议使用新版 Chrome 或 Edge。
+4. 关闭前请导出 CSV 并核对下载。续做时用原网页载入该 CSV。
+5. 在“汇总复核”中选择原结果文件夹和每页的一份 CSV。未完成时勾选
+   “保留未完成事件”。点击“开始”将结果保存到新文件夹。
+
+只想练习复核，可以点“复核示例”或双击 examples/demo/review-001.html。
+示例均为合成信号。导入外部候选会跳过 CNN，可用 examples/peaks.csv 练习。
+自己的 CSV 需为连续的纯颅内信号，单位为微伏，需填写采样率。
+EDF 要求特定的通道布局，请核对 docs/method.md。仅供科研，候选仍需人工核实。
+真实信号、复核网页和回执须在获授权的环境内保管，请勿公开。

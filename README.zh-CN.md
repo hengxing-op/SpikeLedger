@@ -4,17 +4,25 @@
 
 SpikeLedger 用于科研中的 SEEG 棘波候选检测、逐触点波峰复核和结果核对。合成示例可以离线体验。
 
+## Windows 免安装版
+
+**[下载 Windows x64 完整版](https://github.com/hengxing-op/SpikeLedger/releases/download/v0.1.0/SpikeLedger-0.1.0-Windows-x64.zip)** · [全部发布文件和校验值](https://github.com/hengxing-op/SpikeLedger/releases)
+
+1. 将压缩包完整解压到较短的本地路径，双击 **SpikeLedger.exe**。保留同目录下的 `runtime`、`model` 和 `examples` 文件夹。程序尚未数字签名，使用前请对照 `SHA256SUMS.txt` 核对压缩包。
+2. 点击右上角“中文”，选择“载入示例数据” → “开始”，然后选择结果存放位置。程序内置 Python 和 AiED 原版 CNN，默认用 CPU 离线运行，无需另外下载权重或安装显卡驱动。
+3. 如果只想练习波峰复核，点击“复核示例（不用 CNN）”。如果已有研究人员发来的复核网页，直接用浏览器打开即可。
+
 ## 先用示例练习
 
 1. 解压后双击 [examples/demo/review-001.html](examples/demo/review-001.html)，在 Chrome 或 Edge 打开。复核网页和桌面程序每次打开时都默认使用英文。点击“中文”可切换当前窗口的语言。示例有 6 个触点、12 个模拟事件，无需安装 Python。
-2. 试着调整第一条事件的 A2。绿点代表原建议峰，红点代表人工修改。单击会在附近找峰，按住 Shift 点击则取指定采样点。右键移除峰。可以撤销或重置。
+2. 试着调整第一条事件的 A2。绿点代表原建议峰，红点代表人工修改。单击会在附近找峰，按住 Shift 点击则取指定采样点。右键移除峰。撤销只作用于当前事件，若已自动跳转，请先返回原事件。
 3. 按 1 通过、2 不通过、3 不确定。左右方向键只翻页。每屏最多 9 个触点，用滚轮或上下方向键切换。将鼠标放在波形区，按空格加滚轮可调整增益。整事件通过时，改一个峰后其他建议峰会保留。灰色通道仅供观察，未审的峰不会进入确认结果。
 4. 离开前点击“导出标注 CSV”，确认下载完成。下次打开同一份网页，点击“载入标注 CSV 续做”。网页不会自动保存进度。
 5. 示例的结果应与原来的 examples/demo 文件夹配对。请保留整套目录。不要用另一次运行生成的新目录代替。
 
-## 在自己的电脑上运行
+## 从源码安装
 
-科研人员需要 Python 3.10–3.13。建议使用独立环境。进入源码目录后运行以下命令。
+使用 Windows 免安装版或只负责复核的人可以跳过本节。源码安装建议使用 Python 3.10–3.13 独立环境。进入源码目录后运行以下命令。
 
 ```sh
 python -m pip install .
@@ -51,4 +59,4 @@ python -m spikeledger detect example-input/traces.csv --fs 1000 --peaks example-
 
 本软件仅供科研。验证使用合成信号，不提供患者数据，也没有据此估算临床准确率。真实波形网页同样含敏感信息，仅在获授权环境处理。不要将其、回执、映射表、截图或记录文件上传公开平台。
 
-可选 CNN 需另取 [AiED 上游模型](https://github.com/ecoglab/aied/tree/cfa17cc656bc2b12214285d26aaa53488bbc72de)。软件只接受核实过的固定版本。请查阅[方法说明](docs/method.md)及[上游版权声明](src/spikeledger/THIRD_PARTY.txt)。
+Windows 免安装版包含 [AiED 原版权重和第三方声明](portable/NOTICES.txt)。源码包和 Python 安装包不含权重，在这两个版本中启用 CNN 需要另取 [AiED 指定模型](https://github.com/ecoglab/aied/tree/cfa17cc656bc2b12214285d26aaa53488bbc72de)。请查阅[方法说明](docs/method.md)及[上游版权声明](src/spikeledger/THIRD_PARTY.txt)。

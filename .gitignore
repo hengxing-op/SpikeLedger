@@ -22,6 +22,15 @@
 !/examples/demo/review-001.html
 !/examples/demo/source-map.json
 !/examples/make_inputs.py
+!/portable/
+!/portable/README.md
+!/portable/START_HERE.txt
+!/portable/NOTICES.txt
+!/portable/TCL-LICENSE.txt
+!/portable/SpikeLedger.c
+!/portable/build.py
+!/portable/start.py
+!/portable/inputs.json
 !/pyproject.toml
 !/src/
 !/src/spikeledger/

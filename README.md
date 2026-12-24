@@ -4,15 +4,19 @@
 
 SpikeLedger turns candidate spikes from stereo-EEG (SEEG) into self-contained review pages. A reviewer can move one peak, keep the other suggestions, and return a CSV. The analyst can recover the original sample, the edit and the final decision for each contact.
 
-**Try it without installing Python.** Download the source archive, extract it and open [examples/demo/review-001.html](examples/demo/review-001.html) in a current desktop browser. The review page and desktop app always open in English. Select **中文** to switch to Chinese for the current window. The example has 12 synthetic events across six contacts.
+**[Download SpikeLedger for Windows x64](https://github.com/hengxing-op/SpikeLedger/releases/download/v0.1.0/SpikeLedger-0.1.0-Windows-x64.zip)** · [All release files and checksums](https://github.com/hengxing-op/SpikeLedger/releases)
+
+Extract the entire ZIP to a short local path and open **SpikeLedger.exe**. Choose **Load example data** → **Run**, then select a folder for the results. The Windows edition includes Python and the original AiED CNN. Detection runs offline on the CPU. The executable is unsigned. Verify the ZIP against `SHA256SUMS.txt` before use.
+
+**Review only.** Open the HTML file supplied by the analyst in a current desktop browser. To practice, choose **Review demo (no CNN)** in the Windows app or open `examples/demo/review-001.html` after extracting either ZIP. The example has 12 synthetic events across six contacts. The desktop app and review page open in English. Select **中文** to switch languages.
 
 ![SpikeLedger review of a synthetic six-contact event, with suggested peak times and a decision toolbar](docs/preview.png)
 
 **Research use only.** A candidate is a signal selected for review. These tests establish software behavior on simulated data. They do not establish clinical accuracy, independent generators or propagation direction.
 
-## Quick start
+## Install from source
 
-Use Python 3.10–3.13 in a fresh environment. Run these commands from the extracted repository. On Linux the optional desktop picker may require the distribution's Tk package.
+Skip this section if you use the Windows ZIP or only review HTML pages. For a source installation, use Python 3.10–3.13 in a fresh environment. Run these commands from the extracted repository. On Linux the desktop picker may require the distribution's Tk package.
 
 ```sh
 python -m pip install .
@@ -24,7 +28,7 @@ On Windows, `Launch-Windows.cmd` opens the same picker when Python and the depen
 ## Review your first event
 
 1. Hover over a trace for the contact, voltage and original sample number. The first suggestion sets time zero. Vertical guides mark ±50 and ±100 ms. Adjust the pre- and post-peak windows independently.
-2. Suggested peaks are green. Click to move a peak to a nearby extremum. The edit appears in red alongside the original. Shift-click places a peak at the indicated sample. Right-click removes a suggestion. Undo reverses the last edit or decision.
+2. Suggested peaks are green. Click to move a peak to a nearby extremum. The edit appears in red alongside the original. Shift-click places a peak at the indicated sample. Right-click removes a suggestion. Undo applies to the current event. If the page has advanced, return to the event first.
 3. Choose **Accept**, **Reject** or **Uncertain** with keys **1**, **2** or **3**. Left and right browse events without deciding. Up and down scroll contacts. With targets specified, gray contacts are context only.
 4. Click **Export CSV** before closing. Check the download. To continue, open the same HTML and choose **Resume from CSV** with its CSV. No progress is stored by a server or in browser storage.
 5. To merge an unfinished example, replace `my-review.csv` with the downloaded file name. Use the original directory paired with the HTML.
@@ -86,4 +90,6 @@ Outputs must go to a new directory. The merger checks packet contents, row order
 
 ## Development and attribution
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for tests and [SECURITY.md](SECURITY.md) for data handling. New code is covered by [MIT](LICENSE). The template and optional spectrogram stage adapt ideas from [AiED](https://github.com/ecoglab/aied) by the Dartmouth Epilepsy and Cognition Lab. The [upstream notice](src/spikeledger/THIRD_PARTY.txt) accompanies the package. See [Quon et al. (2021)](https://www.sciencedirect.com/science/article/pii/S1388245721007677) for the original detector. Cite the upstream method separately when using it. No pretrained weights or patient recordings are included.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, [Windows build instructions](portable/README.md) for packaging and [SECURITY.md](SECURITY.md) for data handling. SpikeLedger code is covered by [MIT](LICENSE).
+
+The template and spectrogram stages adapt ideas from [AiED](https://github.com/ecoglab/aied) by the Dartmouth Epilepsy and Cognition Lab. Cite [Quon et al. (2021)](https://www.sciencedirect.com/science/article/pii/S1388245721007677) separately when using the original method. The Windows ZIP includes the unmodified AiED checkpoint and [third-party notices](portable/NOTICES.txt). The source archive and Python wheel include the [upstream notice](src/spikeledger/THIRD_PARTY.txt) and omit the weights. No distribution includes patient recordings.

@@ -1,0 +1,29 @@
+SpikeLedger 0.1.0 for Windows x64
+
+SpikeLedger code is distributed under the MIT license in LICENSE.
+The following independent components retain their original rights and terms.
+
+AiED pretrained CNN (model/model_aied.pt, original, 44,803,244 bytes)
+Copyright (c) 2021 Dartmouth Epilepsy and Cognition Lab.
+Source https://github.com/ecoglab/aied/tree/cfa17cc656bc2b12214285d26aaa53488bbc72de
+SHA-256 b60dd6555a756f72e9a83e7e05ae76dd935a7997f1bbcc425ba2340bbff6419c
+Bundled under the repository's MIT notice reproduced in model/LICENSE.txt.
+The template and spectrogram methods are adapted from AiED. Credit the
+original work separately. See Quon et al. (2021), Clinical Neurophysiology.
+https://www.sciencedirect.com/science/article/pii/S1388245721007677
+Inclusion does not imply endorsement by the original authors.
+
+Python 3.12.10 for Windows and included libraries
+See runtime/LICENSE.txt, docs/build/TCL-LICENSE.txt and
+runtime/tcl/tk8.6/license.terms. Tcl 8.6.15 license source
+https://github.com/tcltk/tcl/blob/core-8-6-15/license.terms
+Python environment search paths are restricted to this portable directory.
+Microsoft Visual C++ 2015–2022 runtime components are redistributed for use
+with this application under the applicable Microsoft redistribution terms.
+Copyright Microsoft Corporation. All rights reserved.
+
+Python dependency licenses and notices are preserved with their respective
+packages under runtime/packages, including the *.dist-info directories.
+The offline build omits test data, development headers and some tools.
+See docs/build/inputs.json for exact upstream artifacts and checksums.
+No patient data or locally trained models are included.
