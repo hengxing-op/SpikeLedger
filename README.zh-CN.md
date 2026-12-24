@@ -4,6 +4,8 @@
 
 SpikeLedger 用于科研中的 SEEG 棘波候选检测、逐触点波峰复核和结果核对。合成示例可以离线体验。
 
+**[在浏览器中体验波峰复核](https://hengxing-op.github.io/SpikeLedger/)** · 6 个触点、12 个模拟事件 · 无需安装
+
 ## Windows 免安装版
 
 **[下载 Windows x64 完整版](https://github.com/hengxing-op/SpikeLedger/releases/download/v0.1.0/SpikeLedger-0.1.0-Windows-x64.zip)** · [全部发布文件和校验值](https://github.com/hengxing-op/SpikeLedger/releases)

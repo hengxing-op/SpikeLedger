@@ -4,6 +4,8 @@
 
 SpikeLedger turns candidate spikes from stereo-EEG (SEEG) into self-contained review pages. A reviewer can move one peak, keep the other suggestions, and return a CSV. The analyst can recover the original sample, the edit and the final decision for each contact.
 
+**[Try the interactive review demo](https://hengxing-op.github.io/SpikeLedger/)** · 12 synthetic events across six contacts · No installation required
+
 **[Download SpikeLedger for Windows x64](https://github.com/hengxing-op/SpikeLedger/releases/download/v0.1.0/SpikeLedger-0.1.0-Windows-x64.zip)** · [All release files and checksums](https://github.com/hengxing-op/SpikeLedger/releases)
 
 Extract the entire ZIP to a short local path and open **SpikeLedger.exe**. Choose **Load example data** → **Run**, then select a folder for the results. The Windows edition includes Python and the original AiED CNN. Detection runs offline on the CPU. The executable is unsigned. Verify the ZIP against `SHA256SUMS.txt` before use.
